@@ -1,0 +1,604 @@
+1. local Players = game:GetService("Players")&#x20;
+2. local RunService = game:GetService("RunService")&#x20;
+3. local UserInputService = game:GetService("UserInputService")&#x20;
+4. local TweenService = game:GetService("TweenService")&#x20;
+5. local Camera = workspace.CurrentCamera&#x20;
+6. local LocalPlayer = Players.LocalPlayer&#x20;
+7.  
+8. repeat task.wait() until LocalPlayer and LocalPlayer.Character&#x20;
+9.  
+10. \-- ===== CONFIG AIMBOT =====&#x20;
+11. local AimbotEnabled = false&#x20;
+12. local MaxDistance = 250&#x20;
+13. local AimPart = "Head"&#x20;
+14. local FovRadius = 0&#x20;
+15.  
+16. \-- ===== CONFIG ESP =====&#x20;
+17. local EspEnabled = false&#x20;
+18. local EspObjects = {}&#x20;
+19.  
+20. \-- ===== CORES TEMA =====&#x20;
+21. local C = {&#x20;
+22. &#x9;bg = Color3.fromRGB(8, 12, 8),&#x20;
+23. &#x9;bg2 = Color3.fromRGB(12, 20, 12),&#x20;
+24. &#x9;bg3 = Color3.fromRGB(18, 30, 18),&#x20;
+25. &#x9;green = Color3.fromRGB(0, 255, 100),&#x20;
+26. &#x9;greenD = Color3.fromRGB(0, 180, 60),&#x20;
+27. &#x9;greenD2 = Color3.fromRGB(0, 100, 30),&#x20;
+28. &#x9;greenG = Color3.fromRGB(0, 255, 120),&#x20;
+29. &#x9;text = Color3.fromRGB(180, 255, 180),&#x20;
+30. &#x9;textD = Color3.fromRGB(60, 120, 60),&#x20;
+31. &#x9;red = Color3.fromRGB(255, 40, 40),&#x20;
+32. }&#x20;
+33.  
+34. \-- ===== TWEEN =====&#x20;
+35. local function tw(obj, props, dur, ease)&#x20;
+36. &#x9;local ti = TweenInfo.new(dur or 0.3, ease or Enum.EasingStyle.Quad, Enum.EasingDirection.Out)&#x20;
+37. &#x9;local t = TweenService:Create(obj, ti, props)&#x20;
+38. &#x9;t:Play()&#x20;
+39. &#x9;return t&#x20;
+40. end&#x20;
+41.  
+42. \-- ===== MOBILE DETECT =====&#x20;
+43. local isMobile = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled&#x20;
+44. local dw = isMobile and 220 or 190&#x20;
+45. local dh = isMobile and 270 or 240&#x20;
+46.  
+47. \-- ================= GUI PRINCIPAL =================&#x20;
+48. local ScreenGui = Instance.new("ScreenGui")&#x20;
+49. ScreenGui.Name = "AimbotGUI"&#x20;
+50. ScreenGui.ResetOnSpawn = false&#x20;
+51. ScreenGui.Parent = game.CoreGui&#x20;
+52. ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling&#x20;
+53.  
+54. local Frame = Instance.new("Frame", ScreenGui)&#x20;
+55. Frame.Size = UDim2.new(0, dw, 0, dh)&#x20;
+56. Frame.Position = UDim2.new(0.5, -dw/2, 0.5, -dh/2)&#x20;
+57. Frame.BackgroundColor3 = C.bg&#x20;
+58. Frame.BorderSizePixel = 0&#x20;
+59. Frame.ClipsDescendants = true&#x20;
+60. Frame.Active = true&#x20;
+61. Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 16)&#x20;
+62.  
+63. local FrameStroke = Instance.new("UIStroke", Frame)&#x20;
+64. FrameStroke.Thickness = 1.5&#x20;
+65. FrameStroke.Color = C.green&#x20;
+66. FrameStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border&#x20;
+67.  
+68. \-- ===== TOP BAR =====&#x20;
+69. local TopBar = Instance.new("Frame", Frame)&#x20;
+70. TopBar.Size = UDim2.new(1, 0, 0, 36)&#x20;
+71. TopBar.BackgroundColor3 = C.bg2&#x20;
+72. TopBar.BorderSizePixel = 0&#x20;
+73. Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 16)&#x20;
+74.  
+75. local Div = Instance.new("Frame", TopBar)&#x20;
+76. Div.Size = UDim2.new(1, -20, 0, 1)&#x20;
+77. Div.Position = UDim2.new(0, 10, 1, -1)&#x20;
+78. Div.BackgroundColor3 = C.greenD2&#x20;
+79. Div.BorderSizePixel = 0&#x20;
+80.  
+81. local Title = Instance.new("TextLabel", TopBar)&#x20;
+82. Title.Size = UDim2.new(1, -50, 1, 0)&#x20;
+83. Title.Position = UDim2.new(0, 12, 0, 0)&#x20;
+84. Title.BackgroundTransparency = 1&#x20;
+85. Title.Text = "0101101"&#x20;
+86. Title.Font = Enum.Font.Code&#x20;
+87. Title.TextSize = isMobile and 14 or 13&#x20;
+88. Title.TextColor3 = C.green&#x20;
+89. Title.TextXAlignment = Enum.TextXAlignment.Left&#x20;
+90.  
+91. \-- ===== EFEITO BINÁRIO NO TÍTULO =====&#x20;
+92. spawn(function()&#x20;
+93. &#x9;while true do&#x20;
+94. &#x9;	task.wait(0.15)&#x20;
+95. &#x9;	local str = ""&#x20;
+96. &#x9;	for i = 1, 12 do&#x20;
+97. &#x9;		if math.random() > 0.35 then&#x20;
+98. &#x9;			str = str .. math.random(0, 1)&#x20;
+99. &#x9;		else&#x20;
+100. &#x9;			str = str .. math.random(0, 1)&#x20;
+101. &#x9;		end&#x20;
+102. &#x9;	end&#x20;
+103. &#x9;	Title.Text = "> " .. str&#x20;
+104. &#x9;end&#x20;
+105. end)&#x20;
+106.  
+107. \-- ===== BOTÃO MINIMIZAR =====&#x20;
+108. local MinBtn = Instance.new("TextButton", TopBar)&#x20;
+109. MinBtn.Size = UDim2.new(0, 26, 0, 26)&#x20;
+110. MinBtn.Position = UDim2.new(1, -32, 0, 5)&#x20;
+111. MinBtn.Text = "X"&#x20;
+112. MinBtn.Font = Enum.Font.GothamBold&#x20;
+113. MinBtn.TextSize = 18&#x20;
+114. MinBtn.TextColor3 = C.green&#x20;
+115. MinBtn.BackgroundColor3 = C.bg3&#x20;
+116. MinBtn.BackgroundTransparency = 0.3&#x20;
+117. MinBtn.BorderSizePixel = 0&#x20;
+118. MinBtn.AutoButtonColor = false&#x20;
+119. Instance.new("UICorner", MinBtn).CornerRadius = UDim.new(1, 0)&#x20;
+120.  
+121. \-- ===== BOLA MINIMIZADA =====&#x20;
+122. local Ball = Instance.new("TextButton", ScreenGui)&#x20;
+123. Ball.Size = UDim2.new(0, 50, 0, 50)&#x20;
+124. Ball.Position = Frame.Position&#x20;
+125. Ball.BackgroundColor3 = C.bg2&#x20;
+126. Ball.BorderSizePixel = 0&#x20;
+127. Ball.Visible = false&#x20;
+128. Ball.Text = ""&#x20;
+129. Ball.AutoButtonColor = false&#x20;
+130. Ball.ZIndex = 999&#x20;
+131. Instance.new("UICorner", Ball).CornerRadius = UDim.new(1, 0)&#x20;
+132.  
+133. local BallStroke = Instance.new("UIStroke", Ball)&#x20;
+134. BallStroke.Thickness = 2&#x20;
+135. BallStroke.Color = C.green&#x20;
+136. BallStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border&#x20;
+137.  
+138. local BallLabel = Instance.new("TextLabel", Ball)&#x20;
+139. BallLabel.Size = UDim2.new(1, 0, 1, 0)&#x20;
+140. BallLabel.BackgroundTransparency = 1&#x20;
+141. BallLabel.Text = "Z"&#x20;
+142. BallLabel.Font = Enum.Font.GothamBold&#x20;
+143. BallLabel.TextSize = 24&#x20;
+144. BallLabel.TextColor3 = C.green&#x20;
+145. BallLabel.TextXAlignment = Enum.TextXAlignment.Center&#x20;
+146.  
+147. \-- ================= CONTEÚDO =================&#x20;
+148. local Content = Instance.new("Frame", Frame)&#x20;
+149. Content.Size = UDim2.new(1, -12, 1, -44)&#x20;
+150. Content.Position = UDim2.new(0, 6, 0, 40)&#x20;
+151. Content.BackgroundTransparency = 1&#x20;
+152. Content.BorderSizePixel = 0&#x20;
+153.  
+154. local Layout = Instance.new("UIListLayout", Content)&#x20;
+155. Layout.Padding = UDim.new(0, 8)&#x20;
+156. Layout.HorizontalAlignment = Enum.HorizontalAlignment.Center&#x20;
+157. Layout.SortOrder = Enum.SortOrder.LayoutOrder&#x20;
+158.  
+159. \-- ===== HELPER BOTÃO =====&#x20;
+160. local function makeBtn(text, color, order, fn)&#x20;
+161. &#x9;local b = Instance.new("TextButton")&#x20;
+162. &#x9;b.Size = UDim2.new(1, -4, 0, isMobile and 38 or 32)&#x20;
+163. &#x9;b.BackgroundColor3 = color&#x20;
+164. &#x9;b.BackgroundTransparency = 0.15&#x20;
+165. &#x9;b.BorderSizePixel = 0&#x20;
+166. &#x9;b.AutoButtonColor = false&#x20;
+167. &#x9;b.Text = ""&#x20;
+168. &#x9;b.LayoutOrder = order or 1&#x20;
+169. &#x9;b.Parent = Content&#x20;
+170. &#x9;Instance.new("UICorner", b).CornerRadius = UDim.new(0, 10)&#x20;
+171.  
+172. &#x9;local st = Instance.new("UIStroke", b)&#x20;
+173. &#x9;st.Thickness = 1&#x20;
+174. &#x9;st.Color = C.green&#x20;
+175. &#x9;st.Transparency = 0.5&#x20;
+176. &#x9;st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border&#x20;
+177.  
+178. &#x9;local l = Instance.new("TextLabel", b)&#x20;
+179. &#x9;l.Size = UDim2.new(1, 0, 1, 0)&#x20;
+180. &#x9;l.BackgroundTransparency = 1&#x20;
+181. &#x9;l.Text = text&#x20;
+182. &#x9;l.Font = Enum.Font.Code&#x20;
+183. &#x9;l.TextSize = isMobile and 13 or 12&#x20;
+184. &#x9;l.TextColor3 = C.text&#x20;
+185. &#x9;l.TextXAlignment = Enum.TextXAlignment.Center&#x20;
+186.  
+187. &#x9;b.MouseButton1Click:Connect(function()&#x20;
+188. &#x9;	if fn then fn(b, l) end&#x20;
+189. &#x9;end)&#x20;
+190.  
+191. &#x9;return b, l&#x20;
+192. end&#x20;
+193.  
+194. \-- ===== HELPER SLIDER =====&#x20;
+195. local function makeSlider(label, init, mn, mx, order, fn)&#x20;
+196. &#x9;local con = Instance.new("Frame", Content)&#x20;
+197. &#x9;con.Size = UDim2.new(1, -4, 0, isMobile and 46 or 38)&#x20;
+198. &#x9;con.BackgroundColor3 = C.bg3&#x20;
+199. &#x9;con.BackgroundTransparency = 0.2&#x20;
+200. &#x9;con.BorderSizePixel = 0&#x20;
+201. &#x9;con.LayoutOrder = order or 1&#x20;
+202. &#x9;Instance.new("UICorner", con).CornerRadius = UDim.new(0, 10)&#x20;
+203.  
+204. &#x9;local sst = Instance.new("UIStroke", con)&#x20;
+205. &#x9;sst.Thickness = 1&#x20;
+206. &#x9;sst.Color = C.green&#x20;
+207. &#x9;sst.Transparency = 0.6&#x20;
+208. &#x9;sst.ApplyStrokeMode = Enum.ApplyStrokeMode.Border&#x20;
+209.  
+210. &#x9;local sl = Instance.new("TextLabel", con)&#x20;
+211. &#x9;sl.Size = UDim2.new(1, -16, 0, 16)&#x20;
+212. &#x9;sl.Position = UDim2.new(0, 8, 0, 3)&#x20;
+213. &#x9;sl.BackgroundTransparency = 1&#x20;
+214. &#x9;sl.Text = label .. ": " .. init&#x20;
+215. &#x9;sl.Font = Enum.Font.Code&#x20;
+216. &#x9;sl.TextSize = isMobile and 11 or 10&#x20;
+217. &#x9;sl.TextColor3 = C.textD&#x20;
+218. &#x9;sl.TextXAlignment = Enum.TextXAlignment.Left&#x20;
+219.  
+220. &#x9;local sbg = Instance.new("Frame", con)&#x20;
+221. &#x9;sbg.Size = UDim2.new(1, -16, 0, 6)&#x20;
+222. &#x9;sbg.Position = UDim2.new(0, 8, 0, isMobile and 28 or 22)&#x20;
+223. &#x9;sbg.BackgroundColor3 = C.bg&#x20;
+224. &#x9;sbg.BorderSizePixel = 0&#x20;
+225. &#x9;Instance.new("UICorner", sbg).CornerRadius = UDim.new(1, 0)&#x20;
+226.  
+227. &#x9;local sf = Instance.new("Frame", sbg)&#x20;
+228. &#x9;local fa = (mx - mn) > 0 and (init - mn) / (mx - mn) or 0&#x20;
+229. &#x9;sf.Size = UDim2.new(fa, 0, 1, 0)&#x20;
+230. &#x9;sf.BackgroundColor3 = C.green&#x20;
+231. &#x9;sf.BorderSizePixel = 0&#x20;
+232. &#x9;Instance.new("UICorner", sf).CornerRadius = UDim.new(1, 0)&#x20;
+233.  
+234. &#x9;local knob = Instance.new("Frame", con)&#x20;
+235. &#x9;knob.Size = UDim2.new(0, 14, 0, 14)&#x20;
+236. &#x9;knob.Position = UDim2.new(fa, -7, 0, isMobile and 24 or 18)&#x20;
+237. &#x9;knob.BackgroundColor3 = C.greenG&#x20;
+238. &#x9;knob.BorderSizePixel = 0&#x20;
+239. &#x9;knob.ZIndex = 5&#x20;
+240. &#x9;Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)&#x20;
+241.  
+242. &#x9;local ik = Instance.new("Frame", knob)&#x20;
+243. &#x9;ik.Size = UDim2.new(0, 6, 0, 6)&#x20;
+244. &#x9;ik.Position = UDim2.new(0.5, -3, 0.5, -3)&#x20;
+245. &#x9;ik.BackgroundColor3 = C.bg&#x20;
+246. &#x9;ik.BorderSizePixel = 0&#x20;
+247. &#x9;Instance.new("UICorner", ik).CornerRadius = UDim.new(1, 0)&#x20;
+248.  
+249. &#x9;local val = init&#x20;
+250. &#x9;local sliderDragging = false&#x20;
+251.  
+252. &#x9;local function upd(mx)&#x20;
+253. &#x9;	local ap = sbg.AbsolutePosition.X&#x20;
+254. &#x9;	local as = sbg.AbsoluteSize.X&#x20;
+255. &#x9;	if as <= 0 then return end&#x20;
+256. &#x9;	local r = math.clamp((mx - ap) / as, 0, 1)&#x20;
+257. &#x9;	val = math.floor(r \* (mx - mn) + mn)&#x20;
+258. &#x9;	val = math.clamp(val, mn, mx)&#x20;
+259. &#x9;	sf.Size = UDim2.new(r, 0, 1, 0)&#x20;
+260. &#x9;	sl.Text = label .. ": " .. val&#x20;
+261. &#x9;	knob.Position = UDim2.new(r, -7, 0, isMobile and 24 or 18)&#x20;
+262. &#x9;	if fn then fn(val) end&#x20;
+263. &#x9;end&#x20;
+264.  
+265. &#x9;con.InputBegan:Connect(function(inp)&#x20;
+266. &#x9;	if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then&#x20;
+267. &#x9;		sliderDragging = true&#x20;
+268. &#x9;		upd(inp.Position.X)&#x20;
+269. &#x9;	end&#x20;
+270. &#x9;end)&#x20;
+271.  
+272. &#x9;knob.InputBegan:Connect(function(inp)&#x20;
+273. &#x9;	if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then&#x20;
+274. &#x9;		sliderDragging = true&#x20;
+275. &#x9;	end&#x20;
+276. &#x9;end)&#x20;
+277.  
+278. &#x9;UserInputService.InputChanged:Connect(function(inp)&#x20;
+279. &#x9;	if sliderDragging and (inp.UserInputType == Enum.UserInputType.MouseMovement or inp.UserInputType == Enum.UserInputType.Touch) then&#x20;
+280. &#x9;		upd(UserInputService:GetMouseLocation().X)&#x20;
+281. &#x9;	end&#x20;
+282. &#x9;end)&#x20;
+283.  
+284. &#x9;UserInputService.InputEnded:Connect(function(inp)&#x20;
+285. &#x9;	if sliderDragging and (inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch) then&#x20;
+286. &#x9;		sliderDragging = false&#x20;
+287. &#x9;	end&#x20;
+288. &#x9;end)&#x20;
+289.  
+290. &#x9;return con&#x20;
+291. end&#x20;
+292.  
+293. \-- ===== CRIAR BOTÕES =====&#x20;
+294. makeBtn("[ AIMBOT ]  OFF", C.red, 1, function(b, l)&#x20;
+295. &#x9;AimbotEnabled = not AimbotEnabled&#x20;
+296. &#x9;l.Text = "[ AIMBOT ]  " .. (AimbotEnabled and "ON" or "OFF")&#x20;
+297. &#x9;local cor = AimbotEnabled and C.greenD or C.red&#x20;
+298. &#x9;tw(b, {BackgroundColor3 = cor}, 0.3)&#x20;
+299. end)&#x20;
+300.  
+301. makeBtn("[ TARGET ]  Head", C.greenD2, 2, function(b, l)&#x20;
+302. &#x9;if AimPart == "Head" then&#x20;
+303. &#x9;	AimPart = "HumanoidRootPart"&#x20;
+304. &#x9;	l.Text = "[ TARGET ]  Torso"&#x20;
+305. &#x9;else&#x20;
+306. &#x9;	AimPart = "Head"&#x20;
+307. &#x9;	l.Text = "[ TARGET ]  Head"&#x20;
+308. &#x9;end&#x20;
+309. end)&#x20;
+310.  
+311. \-- Slider FOV: 0 a 100 COM TRAVA ABSOLUTA&#x20;
+312. makeSlider("FOV", 0, 0, 100, 3, function(v)&#x20;
+313. &#x9;FovRadius = math.min(v, 100)&#x20;
+314. end)&#x20;
+315.  
+316. makeBtn("[ ESP ]  OFF", C.red, 4, function(b, l)&#x20;
+317. &#x9;EspEnabled = not EspEnabled&#x20;
+318. &#x9;l.Text = "[ ESP ]  " .. (EspEnabled and "ON" or "OFF")&#x20;
+319. &#x9;local cor = EspEnabled and C.greenD or C.red&#x20;
+320. &#x9;tw(b, {BackgroundColor3 = cor}, 0.3)&#x20;
+321.  
+322. &#x9;for \_, obj in pairs(EspObjects) do&#x20;
+323. &#x9;	if obj.box then obj.box.Visible = EspEnabled end&#x20;
+324. &#x9;	if obj.line then obj.line.Visible = EspEnabled end&#x20;
+325. &#x9;end&#x20;
+326. end)&#x20;
+327.  
+328. \-- ===== CRÉDITO =====&#x20;
+329. local Credit = Instance.new("TextLabel", Frame)&#x20;
+330. Credit.Size = UDim2.new(1, 0, 0, 26)&#x20;
+331. Credit.Position = UDim2.new(0, 0, 1, -26)&#x20;
+332. Credit.BackgroundColor3 = C.bg2&#x20;
+333. Credit.BackgroundTransparency = 0.5&#x20;
+334. Credit.BorderSizePixel = 0&#x20;
+335. Credit.Text = "Zelan"&#x20;
+336. Credit.Font = Enum.Font.Code&#x20;
+337. Credit.TextSize = 11&#x20;
+338. Credit.TextColor3 = C.textD&#x20;
+339. Credit.TextXAlignment = Enum.TextXAlignment.Center&#x20;
+340. Instance.new("UICorner", Credit).CornerRadius = UDim.new(0, 16)&#x20;
+341.  
+342. \-- ===== DRAG SYSTEM =====&#x20;
+343. local dragging = false&#x20;
+344. local dragObj = nil&#x20;
+345. local dragOffset = Vector2.new(0, 0)&#x20;
+346. local dragStartPos = UDim2.new(0, 0, 0, 0)&#x20;
+347.  
+348. TopBar.InputBegan:Connect(function(input)&#x20;
+349. &#x9;if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then&#x20;
+350. &#x9;	dragging = true&#x20;
+351. &#x9;	dragObj = Frame&#x20;
+352. &#x9;	dragOffset = input.Position&#x20;
+353. &#x9;	dragStartPos = Frame.Position&#x20;
+354. &#x9;end&#x20;
+355. end)&#x20;
+356.  
+357. Ball.InputBegan:Connect(function(input)&#x20;
+358. &#x9;if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then&#x20;
+359. &#x9;	dragging = true&#x20;
+360. &#x9;	dragObj = Ball&#x20;
+361. &#x9;	dragOffset = input.Position&#x20;
+362. &#x9;	dragStartPos = Ball.Position&#x20;
+363. &#x9;end&#x20;
+364. end)&#x20;
+365.  
+366. UserInputService.InputChanged:Connect(function(input)&#x20;
+367. &#x9;if dragging and dragObj and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then&#x20;
+368. &#x9;	local delta = input.Position - dragOffset&#x20;
+369. &#x9;	dragObj.Position = UDim2.new(&#x20;
+370. &#x9;		dragStartPos.X.Scale,&#x20;
+371. &#x9;		dragStartPos.X.Offset + delta.X,&#x20;
+372. &#x9;		dragStartPos.Y.Scale,&#x20;
+373. &#x9;		dragStartPos.Y.Offset + delta.Y&#x20;
+374. &#x9;	)&#x20;
+375. &#x9;end&#x20;
+376. end)&#x20;
+377.  
+378. UserInputService.InputEnded:Connect(function(input)&#x20;
+379. &#x9;if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then&#x20;
+380. &#x9;	dragging = false&#x20;
+381. &#x9;	dragObj = nil&#x20;
+382. &#x9;end&#x20;
+383. end)&#x20;
+384.  
+385. \-- ===== MINIMIZAR =====&#x20;
+386. local minimized = false&#x20;
+387.  
+388. local function minimize()&#x20;
+389. &#x9;minimized = true&#x20;
+390. &#x9;local fp = Frame.Position&#x20;
+391.  
+392. &#x9;Frame.Visible = false&#x20;
+393.  
+394. &#x9;Ball.Position = fp&#x20;
+395. &#x9;Ball.Size = UDim2.new(0, 50, 0, 50)&#x20;
+396. &#x9;Ball.Visible = true&#x20;
+397.  
+398. &#x9;MinBtn.Text = "X"&#x20;
+399. end&#x20;
+400.  
+401. local function restore()&#x20;
+402. &#x9;minimized = false&#x20;
+403. &#x9;local bp = Ball.Position&#x20;
+404.  
+405. &#x9;Ball.Visible = false&#x20;
+406.  
+407. &#x9;Frame.Position = bp&#x20;
+408. &#x9;Frame.Visible = true&#x20;
+409.  
+410. &#x9;MinBtn.Text = "X"&#x20;
+411. end&#x20;
+412.  
+413. MinBtn.MouseButton1Click:Connect(function()&#x20;
+414. &#x9;if not minimized then&#x20;
+415. &#x9;	minimize()&#x20;
+416. &#x9;else&#x20;
+417. &#x9;	restore()&#x20;
+418. &#x9;end&#x20;
+419. end)&#x20;
+420.  
+421. Ball.MouseButton1Click:Connect(function()&#x20;
+422. &#x9;if minimized then&#x20;
+423. &#x9;	restore()&#x20;
+424. &#x9;end&#x20;
+425. end)&#x20;
+426.  
+427. \-- ====================================================================&#x20;
+428. \-- ===== FOV CIRCLE - GUI (Funciona em qualquer executor) =====&#x20;
+429. \-- ====================================================================&#x20;
+430.  
+431. \-- Cria um ScreenGui separado pro círculo&#x20;
+432. local FovGui = Instance.new("ScreenGui")&#x20;
+433. FovGui.Name = "FovCircleGUI"&#x20;
+434. FovGui.ResetOnSpawn = false&#x20;
+435. FovGui.Parent = game.CoreGui&#x20;
+436. FovGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling&#x20;
+437. FovGui.IgnoreGuiInset = true&#x20;
+438.  
+439. \-- Cria o círculo (um frame redondo)&#x20;
+440. local FovFrame = Instance.new("Frame")&#x20;
+441. FovFrame.Size = UDim2.new(0, 0, 0, 0)&#x20;
+442. FovFrame.Position = UDim2.new(0.5, 0, 0.5, 0)&#x20;
+443. FovFrame.AnchorPoint = Vector2.new(0.5, 0.5)&#x20;
+444. FovFrame.BackgroundTransparency = 1&#x20;
+445. FovFrame.BorderSizePixel = 0&#x20;
+446. FovFrame.Parent = FovGui&#x20;
+447. FovFrame.Visible = false&#x20;
+448.  
+449. \-- Borda do círculo&#x20;
+450. local FovStroke = Instance.new("UIStroke", FovFrame)&#x20;
+451. FovStroke.Thickness = 2&#x20;
+452. FovStroke.Color = C.green&#x20;
+453. FovStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border&#x20;
+454.  
+455. \-- Cantos arredondados pra fazer o círculo&#x20;
+456. local FovCorner = Instance.new("UICorner", FovFrame)&#x20;
+457. FovCorner.CornerRadius = UDim.new(1, 0)&#x20;
+458.  
+459. \-- ===== ESP =====&#x20;
+460. local function createEsp(plr)&#x20;
+461. &#x9;if plr == LocalPlayer then return end&#x20;
+462.  
+463. &#x9;local box = Drawing.new("Square")&#x20;
+464. &#x9;box.Thickness = 1.5&#x20;
+465. &#x9;box.Filled = false&#x20;
+466. &#x9;box.Visible = false&#x20;
+467.  
+468. &#x9;local line = Drawing.new("Line")&#x20;
+469. &#x9;line.Thickness = 1.5&#x20;
+470. &#x9;line.Visible = false&#x20;
+471.  
+472. &#x9;EspObjects[plr] = {box = box, line = line}&#x20;
+473. end&#x20;
+474.  
+475. Players.PlayerAdded:Connect(createEsp)&#x20;
+476. Players.PlayerRemoving:Connect(function(plr)&#x20;
+477. &#x9;if EspObjects[plr] then&#x20;
+478. &#x9;	if EspObjects[plr].box then EspObjects[plr].box:Remove() end&#x20;
+479. &#x9;	if EspObjects[plr].line then EspObjects[plr].line:Remove() end&#x20;
+480. &#x9;	EspObjects[plr] = nil&#x20;
+481. &#x9;end&#x20;
+482. end)&#x20;
+483.  
+484. for \_, p in pairs(Players:GetPlayers()) do&#x20;
+485. &#x9;createEsp(p)&#x20;
+486. end&#x20;
+487.  
+488. \-- ===== FUNÇÃO AUXILIAR: PEGAR A PARTE DO ESP =====&#x20;
+489. local function getEspPart(char)&#x20;
+490. &#x9;if not char then return nil end&#x20;
+491.  
+492. &#x9;if AimPart == "Head" then&#x20;
+493. &#x9;	return char:FindFirstChild("Head")&#x20;
+494. &#x9;else&#x20;
+495. &#x9;	return char:FindFirstChild("HumanoidRootPart") or char:FindFirstChild("Head")&#x20;
+496. &#x9;end&#x20;
+497. end&#x20;
+498.  
+499. \-- ===== LOOP PRINCIPAL =====&#x20;
+500. RunService.RenderStepped:Connect(function()&#x20;
+501. &#x9;\-- ATUALIZA O FOV CIRCLE&#x20;
+502. &#x9;if EspEnabled and FovRadius > 0 then&#x20;
+503. &#x9;	local size = FovRadius \* 2&#x20;
+504. &#x9;	FovFrame.Size = UDim2.new(0, size, 0, size)&#x20;
+505. &#x9;	FovFrame.Visible = true&#x20;
+506. &#x9;else&#x20;
+507. &#x9;	FovFrame.Visible = false&#x20;
+508. &#x9;end&#x20;
+509.  
+510. &#x9;\-- ESP&#x20;
+511. &#x9;if EspEnabled then&#x20;
+512. &#x9;	for plr, obj in pairs(EspObjects) do&#x20;
+513. &#x9;		local char = plr.Character&#x20;
+514. &#x9;		local hum = char and char:FindFirstChildOfClass("Humanoid")&#x20;
+515. &#x9;		local espPart = getEspPart(char)&#x20;
+516.  
+517. &#x9;		if espPart and hum and hum.Health > 0 then&#x20;
+518. &#x9;			local pos, onScreen = Camera:WorldToViewportPoint(espPart.Position)&#x20;
+519.  
+520. &#x9;			if onScreen then&#x20;
+521. &#x9;				\-- Box no centro da parte (Head ou Torso)&#x20;
+522. &#x9;				local boxSize = 10&#x20;
+523. &#x9;				obj.box.Size = Vector2.new(boxSize, boxSize)&#x20;
+524. &#x9;				obj.box.Position = Vector2.new(pos.X - boxSize/2, pos.Y - boxSize/2)&#x20;
+525. &#x9;				obj.box.Color = C.green&#x20;
+526. &#x9;				obj.box.Visible = true&#x20;
+527.  
+528. &#x9;				\-- Linha do centro da tela até o player&#x20;
+529. &#x9;				obj.line.From = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y)&#x20;
+530. &#x9;				obj.line.To = Vector2.new(pos.X, pos.Y)&#x20;
+531. &#x9;				obj.line.Color = C.green&#x20;
+532. &#x9;				obj.line.Visible = true&#x20;
+533. &#x9;			else&#x20;
+534. &#x9;				obj.box.Visible = false&#x20;
+535. &#x9;				obj.line.Visible = false&#x20;
+536. &#x9;			end&#x20;
+537. &#x9;		else&#x20;
+538. &#x9;			obj.box.Visible = false&#x20;
+539. &#x9;			obj.line.Visible = false&#x20;
+540. &#x9;		end&#x20;
+541. &#x9;	end&#x20;
+542. &#x9;else&#x20;
+543. &#x9;	for \_, obj in pairs(EspObjects) do&#x20;
+544. &#x9;		if obj.box then obj.box.Visible = false end&#x20;
+545. &#x9;		if obj.line then obj.line.Visible = false end&#x20;
+546. &#x9;	end&#x20;
+547. &#x9;end&#x20;
+548. end)&#x20;
+549.  
+550. \-- ===== AIMBOT =====&#x20;
+551. local function isAlive(char)&#x20;
+552. &#x9;local hum = char and char:FindFirstChildOfClass("Humanoid")&#x20;
+553. &#x9;return hum and hum.Health > 0&#x20;
+554. end&#x20;
+555.  
+556. local function visible(pos)&#x20;
+557. &#x9;local origin = Camera.CFrame.Position&#x20;
+558. &#x9;local dir = (pos - origin).Unit \* (pos - origin).Magnitude&#x20;
+559. &#x9;local params = RaycastParams.new()&#x20;
+560. &#x9;params.FilterDescendantsInstances = {LocalPlayer.Character}&#x20;
+561. &#x9;params.FilterType = Enum.RaycastFilterType.Blacklist&#x20;
+562. &#x9;local result = workspace:Raycast(origin, dir, params)&#x20;
+563. &#x9;if not result then return true end&#x20;
+564. &#x9;return (result.Position - pos).Magnitude < 3&#x20;
+565. end&#x20;
+566.  
+567. local function getBestTarget()&#x20;
+568. &#x9;local best, bestDot = nil, -1&#x20;
+569. &#x9;local screenCenter = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)&#x20;
+570.  
+571. &#x9;for \_, plr in pairs(Players:GetPlayers()) do&#x20;
+572. &#x9;	if plr \~= LocalPlayer and plr.Character then&#x20;
+573. &#x9;		local part = plr.Character:FindFirstChild(AimPart) or plr.Character:FindFirstChild("Head")&#x20;
+574. &#x9;		if part and isAlive(plr.Character) then&#x20;
+575. &#x9;			local dist = (part.Position - Camera.CFrame.Position).Magnitude&#x20;
+576. &#x9;			if dist <= MaxDistance and visible(part.Position) then&#x20;
+577. &#x9;				local screenPos, onScreen = Camera:WorldToViewportPoint(part.Position)&#x20;
+578. &#x9;				if onScreen then&#x20;
+579. &#x9;					local screenVec = Vector2.new(screenPos.X, screenPos.Y)&#x20;
+580. &#x9;					local distFromCenter = (screenVec - screenCenter).Magnitude&#x20;
+581.  
+582. &#x9;					if distFromCenter <= math.min(FovRadius, 100) then&#x20;
+583. &#x9;						local dir = (part.Position - Camera.CFrame.Position).Unit&#x20;
+584. &#x9;						local dot = Camera.CFrame.LookVector:Dot(dir)&#x20;
+585. &#x9;						if dot > bestDot then&#x20;
+586. &#x9;							bestDot = dot&#x20;
+587. &#x9;							best = part&#x20;
+588. &#x9;						end&#x20;
+589. &#x9;					end&#x20;
+590. &#x9;				end&#x20;
+591. &#x9;			end&#x20;
+592. &#x9;		end&#x20;
+593. &#x9;	end&#x20;
+594. &#x9;end&#x20;
+595. &#x9;return best&#x20;
+596. end&#x20;
+597.  
+598. RunService.RenderStepped:Connect(function()&#x20;
+599. &#x9;if not AimbotEnabled then return end&#x20;
+600. &#x9;local target = getBestTarget()&#x20;
+601. &#x9;if target then&#x20;
+602. &#x9;	Camera.CFrame = CFrame.new(Camera.CFrame.Position, target.Position)&#x20;
+603. &#x9;end&#x20;
+604. end)
